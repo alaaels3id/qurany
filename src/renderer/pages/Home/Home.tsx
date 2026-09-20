@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Play, Pause, Clock, Flame, ChevronLeft, Mic2, Radio as RadioIcon, BookOpen, List, LayoutGrid } from 'lucide-react';
+import {
+  Play, Pause, Clock, Flame, ChevronLeft,
+  Mic2, Radio as RadioIcon, BookOpen, List, LayoutGrid,
+} from 'lucide-react';
 import type { Surah, Reciter, Radio, RecentRead } from '@/shared/types';
 import { useHistoryStore } from '@/renderer/store/useHistoryStore';
 import { usePlayerStore } from '@/renderer/store/usePlayerStore';
@@ -41,55 +44,111 @@ export const Home: React.FC<HomeProps> = ({
 
   const handleResumeLastPlayed = () => {
     if (!lastPlayed) return;
-    if (isResumingCurrent) {
-      togglePlay();
-      return;
-    }
-
+    if (isResumingCurrent) { togglePlay(); return; }
     const audioUrl = AudioUrlBuilder.buildSurahUrl(lastPlayed.server, lastPlayed.surahId);
     playTrack(
       {
         type: 'surah',
-        surahId: lastPlayed.surahId,
-        surahName: lastPlayed.surahName,
-        reciterId: lastPlayed.reciterId,
-        reciterName: lastPlayed.reciterName,
-        moshafId: lastPlayed.moshafId,
-        moshafName: lastPlayed.moshafName,
-        server: lastPlayed.server,
-        audioUrl,
+        surahId: lastPlayed.surahId, surahName: lastPlayed.surahName,
+        reciterId: lastPlayed.reciterId, reciterName: lastPlayed.reciterName,
+        moshafId: lastPlayed.moshafId, moshafName: lastPlayed.moshafName,
+        server: lastPlayed.server, audioUrl,
       },
       undefined,
       lastPlayed.positionSeconds || 0
     );
   };
 
-  // Top popular surahs
-  const quickSurahs = surahs.filter((s) => [1, 18, 36, 55, 67, 112].includes(s.id));
+  const quickSurahs      = surahs.filter((s) => [1, 18, 36, 55, 67, 112].includes(s.id));
   const featuredReciters = reciters.slice(0, 4);
-  const featuredRadios = radios.slice(0, 3);
+  const featuredRadios   = radios.slice(0, 3);
+  const chevronClass     = `w-4 h-4 transition-transform ${isRTL ? '' : 'rotate-180'}`;
 
-  const chevronClass = `w-4 h-4 transition-transform ${isRTL ? '' : 'rotate-180'}`;
+  /* ── shared section header ── */
+  const SectionHeader = ({
+    icon: Icon,
+    iconColor,
+    title,
+    onViewAll,
+    viewAllLabel,
+  }: {
+    icon: React.ElementType;
+    iconColor: string;
+    title: string;
+    onViewAll: () => void;
+    viewAllLabel: string;
+  }) => (
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <Icon className="w-4.5 h-4.5" style={{ color: iconColor }} />
+        <h3 className="font-bold text-base font-cairo" style={{ color: 'var(--text-primary)' }}>
+          {title}
+        </h3>
+      </div>
+      <button
+        onClick={onViewAll}
+        className="text-xs font-semibold flex items-center gap-1 transition-colors"
+        style={{ color: '#f59e0b' }}
+        onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#fbbf24')}
+        onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#f59e0b')}
+      >
+        <span>{viewAllLabel}</span>
+        <ChevronLeft className={chevronClass} />
+      </button>
+    </div>
+  );
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
-      {/* Hero: Continue Listening / Featured Card */}
+    <div className="space-y-8 animate-fade-in">
+
+      {/* ══════════════════════════════════════════
+          HERO SECTION
+          ══════════════════════════════════════════ */}
       {lastPlayed ? (
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-50 via-white to-slate-50 dark:from-brand-950 dark:via-dark-card dark:to-dark-card border border-brand-500/25 p-8 shadow-md dark:shadow-2xl">
-          <div className="absolute top-0 left-0 -mt-8 -ml-8 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
+        /* Continue Listening card */
+        <div
+          className="relative overflow-hidden rounded-3xl p-7"
+          style={{
+            background: 'linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(14,17,23,0.9) 60%, rgba(8,10,14,0.95) 100%)',
+            border: '1px solid rgba(245,158,11,0.2)',
+            boxShadow: '0 0 60px rgba(245,158,11,0.06), inset 0 1px 0 rgba(245,158,11,0.1)',
+          }}
+        >
+          {/* Background glow orb */}
+          <div
+            className="absolute -top-16 -start-16 w-64 h-64 rounded-full pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.15) 0%, transparent 70%)' }}
+          />
+
+          {/* Arabic numeral decoration */}
+          <div
+            className="absolute end-8 top-1/2 -translate-y-1/2 quran-font font-bold text-9xl pointer-events-none select-none"
+            style={{ color: 'rgba(245,158,11,0.07)', lineHeight: 1 }}
+          >
+            {lastPlayed.surahId}
+          </div>
 
           <div className="relative z-10 flex items-center justify-between">
             <div className="space-y-3 max-w-lg">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 dark:bg-brand-500/15 border border-brand-500/30 text-brand-700 dark:text-brand-400 text-xs font-semibold">
+              {/* Badge */}
+              <div
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold"
+                style={{
+                  background: 'rgba(245,158,11,0.12)',
+                  border: '1px solid rgba(245,158,11,0.25)',
+                  color: '#f59e0b',
+                }}
+              >
                 <Clock className="w-3.5 h-3.5" />
-                <span>{t('home.continueListening')}</span>
+                {t('home.continueListening')}
               </div>
 
+              {/* Title */}
               <div>
-                <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 font-cairo">
+                <h2 className="text-2xl font-bold font-cairo" style={{ color: 'var(--text-primary)' }}>
                   {t('home.surahTitle', { name: lastPlayed.surahName })}
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
                   {t('home.reciterWithMoshaf', {
                     reciter: lastPlayed.reciterName,
                     moshaf: lastPlayed.moshafName,
@@ -97,195 +156,167 @@ export const Home: React.FC<HomeProps> = ({
                 </p>
               </div>
 
+              {/* Progress bar */}
               {lastPlayed.durationSeconds > 0 && (
-                <div className="w-64 space-y-1">
-                  <div className="h-1.5 w-full bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+                <div className="w-64 space-y-1.5">
+                  <div className="h-1 w-full rounded-full overflow-hidden" style={{ background: 'rgba(245,158,11,0.1)' }}>
                     <div
-                      className="h-full bg-brand-500 dark:bg-brand-400 rounded-full"
+                      className="h-full rounded-full"
                       style={{
-                        width: `${Math.min(
-                          100,
-                          (lastPlayed.positionSeconds / lastPlayed.durationSeconds) * 100
-                        )}%`,
+                        width: `${Math.min(100, (lastPlayed.positionSeconds / lastPlayed.durationSeconds) * 100)}%`,
+                        background: 'linear-gradient(to end, #d97706, #fbbf24)',
+                        boxShadow: '0 0 8px rgba(245,158,11,0.5)',
                       }}
                     />
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 text-start">
+                  <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
                     {t('home.remainingMinutes', {
-                      minutes: Math.max(
-                        0,
-                        Math.floor((lastPlayed.durationSeconds - lastPlayed.positionSeconds) / 60)
-                      ),
+                      minutes: Math.max(0, Math.floor((lastPlayed.durationSeconds - lastPlayed.positionSeconds) / 60)),
                     })}
                   </div>
                 </div>
               )}
             </div>
 
+            {/* Play button */}
             <button
               onClick={handleResumeLastPlayed}
-              className="w-16 h-16 rounded-full bg-gradient-to-tr from-brand-600 to-emerald-400 text-white flex items-center justify-center shadow-xl shadow-brand-500/30 hover:scale-105 active:scale-95 transition-all"
+              className="btn-gold w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0"
               title={isResumingCurrent && isPlaying ? t('home.pausePlayback') : t('home.resumePlayback')}
             >
               {isResumingCurrent && isPlaying ? (
-                <Pause className="w-7 h-7 fill-white" />
+                <Pause className="w-7 h-7" style={{ fill: '#0a0600' }} />
               ) : (
-                <Play className="w-7 h-7 fill-white rtl:mr-1 ltr:ml-1" />
+                <Play className="w-7 h-7 rtl:mr-1 ltr:ml-1" style={{ fill: '#0a0600' }} />
               )}
             </button>
           </div>
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-50 via-white to-slate-50 dark:from-emerald-950/60 dark:via-dark-card dark:to-dark-card border border-brand-500/20 p-8 shadow-md dark:shadow-xl">
+        /* Welcome / Bismillah card */
+        <div
+          className="relative overflow-hidden rounded-3xl p-7"
+          style={{
+            background: 'linear-gradient(135deg, rgba(245,158,11,0.1) 0%, rgba(14,17,23,0.85) 100%)',
+            border: '1px solid rgba(245,158,11,0.18)',
+            boxShadow: 'inset 0 1px 0 rgba(245,158,11,0.08)',
+          }}
+        >
+          {/* Decorative Arabic calligraphy */}
+          <div
+            className="absolute end-6 top-1/2 -translate-y-1/2 quran-font font-bold text-8xl pointer-events-none select-none"
+            style={{ color: 'rgba(245,158,11,0.08)' }}
+          >
+            ﷽
+          </div>
+
           <div className="relative z-10 flex items-center justify-between">
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-brand-700 dark:text-brand-400">{t('home.bismillah')}</span>
-              <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 font-cairo">
+              <span className="text-xs font-semibold" style={{ color: '#f59e0b' }}>
+                {t('home.bismillah')}
+              </span>
+              <h2 className="text-2xl font-bold font-cairo" style={{ color: 'var(--text-primary)' }}>
                 {t('home.heroAyah')}
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
                 {t('home.heroDesc')}
               </p>
             </div>
+
             <button
               onClick={() => onNavigate('surahs')}
-              className="px-5 py-3 rounded-2xl bg-brand-500 text-white font-semibold text-sm flex items-center gap-2 hover:bg-brand-600 shadow-lg shadow-brand-500/20 transition-all"
+              className="btn-gold flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold flex-shrink-0"
             >
               <BookOpen className="w-4 h-4" />
-              <span>{t('home.browseSurahs')}</span>
+              {t('home.browseSurahs')}
             </button>
           </div>
         </div>
       )}
 
-      {/* Section 1: Quick Access Surahs */}
+      {/* ══════════════════════════════════════════
+          FEATURED SURAHS
+          ══════════════════════════════════════════ */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Flame className="w-5 h-5 text-amber-500 dark:text-amber-400" />
-            <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100 font-cairo">
-              {t('home.featuredSurahs')}
-            </h3>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SectionHeader
+            icon={Flame}
+            iconColor="#f59e0b"
+            title={t('home.featuredSurahs')}
+            onViewAll={() => onNavigate('surahs')}
+            viewAllLabel={t('home.viewAllSurahs')}
+          />
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1 bg-white dark:bg-white/5 p-1 rounded-xl border border-slate-200 dark:border-white/10 flex-shrink-0">
-              <button
-                onClick={() => setLayout('list')}
-                className={`p-1.5 rounded-lg transition-all ${
-                  layout === 'list'
-                    ? 'bg-brand-500 text-white shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title={t('home.listView')}
-              >
-                <List className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setLayout('grid')}
-                className={`p-1.5 rounded-lg transition-all ${
-                  layout === 'grid'
-                    ? 'bg-brand-500 text-white shadow-sm'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title={t('home.gridView')}
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </button>
-            </div>
-
+          {/* Layout toggle */}
+          <div
+            className="flex items-center gap-0.5 p-1 rounded-xl"
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border-subtle)' }}
+          >
             <button
-              onClick={() => onNavigate('surahs')}
-              className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 flex items-center gap-1 transition-colors"
+              onClick={() => setLayout('list')}
+              className="p-1.5 rounded-lg transition-all"
+              style={{
+                background: layout === 'list' ? '#f59e0b' : 'transparent',
+                color: layout === 'list' ? '#0a0600' : 'var(--text-muted)',
+              }}
+              title={t('home.listView')}
             >
-              <span>{t('home.viewAllSurahs')}</span>
-              <ChevronLeft className={chevronClass} />
+              <List className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setLayout('grid')}
+              className="p-1.5 rounded-lg transition-all"
+              style={{
+                background: layout === 'grid' ? '#f59e0b' : 'transparent',
+                color: layout === 'grid' ? '#0a0600' : 'var(--text-muted)',
+              }}
+              title={t('home.gridView')}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <div
-          className={
-            layout === 'grid'
-              ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
-              : 'space-y-3'
-          }
-        >
+        <div className={layout === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3' : 'space-y-2'}>
           {quickSurahs.map((surah) => (
-            <SurahCard
-              key={surah.id}
-              surah={surah}
-              layout={layout}
-              onPlayDirect={onPlaySurahDirect}
-            />
+            <SurahCard key={surah.id} surah={surah} layout={layout} onPlayDirect={onPlaySurahDirect} />
           ))}
         </div>
       </section>
 
-      {/* Section 2: Featured Reciters */}
+      {/* ══════════════════════════════════════════
+          FEATURED RECITERS
+          ══════════════════════════════════════════ */}
       {featuredReciters.length > 0 && (
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Mic2 className="w-5 h-5 text-brand-500 dark:text-brand-400" />
-              <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100 font-cairo">
-                {t('home.featuredReciters')}
-              </h3>
-            </div>
-            <button
-              onClick={() => onNavigate('reciters')}
-              className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 flex items-center gap-1 transition-colors"
-            >
-              <span>{t('home.allRecitersAndMoshafs')}</span>
-              <ChevronLeft className={chevronClass} />
-            </button>
-          </div>
-
-          <div
-            className={
-              layout === 'grid'
-                ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'
-                : 'space-y-3'
-            }
-          >
+          <SectionHeader
+            icon={Mic2}
+            iconColor="#f59e0b"
+            title={t('home.featuredReciters')}
+            onViewAll={() => onNavigate('reciters')}
+            viewAllLabel={t('home.allRecitersAndMoshafs')}
+          />
+          <div className={layout === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3' : 'space-y-2'}>
             {featuredReciters.map((reciter) => (
-              <ReciterCard
-                key={reciter.id}
-                reciter={reciter}
-                layout={layout}
-                onSelectReciter={onSelectReciter}
-              />
+              <ReciterCard key={reciter.id} reciter={reciter} layout={layout} onSelectReciter={onSelectReciter} />
             ))}
           </div>
         </section>
       )}
 
-      {/* Section 3: Live Radios */}
+      {/* ══════════════════════════════════════════
+          LIVE RADIOS
+          ══════════════════════════════════════════ */}
       {featuredRadios.length > 0 && (
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <RadioIcon className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
-              <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100 font-cairo">
-                {t('home.liveRadios')}
-              </h3>
-            </div>
-            <button
-              onClick={() => onNavigate('radio')}
-              className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 flex items-center gap-1 transition-colors"
-            >
-              <span>{t('home.allRadios')}</span>
-              <ChevronLeft className={chevronClass} />
-            </button>
-          </div>
-
-          <div
-            className={
-              layout === 'grid'
-                ? 'grid grid-cols-1 md:grid-cols-3 gap-4'
-                : 'space-y-3'
-            }
-          >
+          <SectionHeader
+            icon={RadioIcon}
+            iconColor="#10b981"
+            title={t('home.liveRadios')}
+            onViewAll={() => onNavigate('radio')}
+            viewAllLabel={t('home.allRadios')}
+          />
+          <div className={layout === 'grid' ? 'grid grid-cols-1 md:grid-cols-3 gap-3' : 'space-y-2'}>
             {featuredRadios.map((radio) => (
               <RadioCard key={radio.id} radio={radio} layout={layout} />
             ))}

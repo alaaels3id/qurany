@@ -119,7 +119,9 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div dir={dir} className="flex h-screen w-screen bg-slate-50 dark:bg-dark-bg text-slate-800 dark:text-slate-100 overflow-hidden font-sans">
+    <div dir={dir} className="flex h-screen w-screen overflow-hidden font-sans" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+      {/* Aurora animated background */}
+      <div className="aurora-bg" />
       {/* 1. Permanent Sidebar */}
       <Sidebar
         currentPage={currentPage}

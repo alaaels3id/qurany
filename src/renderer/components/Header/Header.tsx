@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Sun, Moon, Maximize2, Minimize2 } from 'lucide-react';
+import { Search, Sun, Moon, Maximize2, Minimize2, X } from 'lucide-react';
 import { useSettingsStore } from '@/renderer/store/useSettingsStore';
 import { useTranslation } from '@/renderer/i18n';
 import type { PageId } from '../Sidebar/Sidebar';
@@ -18,20 +18,18 @@ export const Header: React.FC<HeaderProps> = ({
   const { theme, setTheme } = useSettingsStore();
   const { t } = useTranslation();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    };
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
   const handleToggleTheme = () => {
     if (theme === 'dark') setTheme('light');
-    else if (theme === 'light') setTheme('dark');
     else setTheme('dark');
   };
 
@@ -45,7 +43,6 @@ export const Header: React.FC<HeaderProps> = ({
         console.error('Electron fullscreen error:', e);
       }
     }
-
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
     } else {
@@ -54,70 +51,123 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="h-20 px-8 flex items-center justify-between border-b border-slate-200/80 dark:border-white/5 bg-white/80 dark:bg-dark-bg/60 backdrop-blur-md sticky top-0 z-10 shadow-sm dark:shadow-none">
-      {/* Title & Subtitle */}
-      <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 font-cairo flex items-center gap-2">
+    <header
+      className="h-16 px-6 flex items-center justify-between sticky top-0 z-10 select-none"
+      style={{
+        background: 'rgba(8,10,14,0.7)',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        borderBottom: '1px solid var(--border-subtle)',
+      }}
+    >
+      {/* ── Page Title ── */}
+      <div className="min-w-0">
+        <h2
+          className="text-base font-bold font-cairo leading-tight"
+          style={{ color: 'var(--text-primary)' }}
+        >
           {searchQuery.trim() ? t('common.searchResults') : t(`header.titles.${currentPage}`)}
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+        <p className="text-[11px] mt-0.5 leading-none" style={{ color: 'var(--text-muted)' }}>
           {searchQuery.trim()
             ? t('header.descriptions.searchResults')
             : t(`header.descriptions.${currentPage}`)}
         </p>
       </div>
 
-      {/* Center Search Bar */}
+      {/* ── Search Bar (center) ── */}
       {currentPage !== 'settings' && (
-        <div className="relative w-80 max-w-full">
-          <Search className="w-4 h-4 text-slate-400 absolute rtl:right-3.5 ltr:left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t('common.searchPlaceholder')}
-            className="w-full rtl:pl-4 rtl:pr-10 ltr:pr-4 ltr:pl-10 py-2 rounded-xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-brand-500/60 focus:bg-white dark:focus:bg-white/10 transition-all shadow-inner dark:shadow-none"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="absolute rtl:left-3 ltr:right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white px-1"
-            >
-              ✕
-            </button>
-          )}
+        <div className="flex-1 flex justify-center px-8 max-w-lg mx-auto">
+          <div
+            className="relative w-full transition-all duration-200"
+            style={{ maxWidth: searchFocused ? '420px' : '320px' }}
+          >
+            {/* Search icon */}
+            <Search
+              className="w-3.5 h-3.5 absolute rtl:right-3.5 ltr:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"
+              style={{ color: searchFocused ? '#f59e0b' : 'var(--text-muted)' }}
+            />
+
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
+              placeholder={t('common.searchPlaceholder')}
+              className="w-full rtl:pl-8 rtl:pr-10 ltr:pr-8 ltr:pl-10 py-2 rounded-xl text-sm transition-all duration-200 focus:outline-none"
+              style={{
+                background: searchFocused
+                  ? 'rgba(245,158,11,0.07)'
+                  : 'rgba(255,255,255,0.04)',
+                border: searchFocused
+                  ? '1px solid rgba(245,158,11,0.35)'
+                  : '1px solid rgba(255,255,255,0.07)',
+                color: 'var(--text-primary)',
+                boxShadow: searchFocused
+                  ? '0 0 0 3px rgba(245,158,11,0.08)'
+                  : 'none',
+              }}
+            />
+
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="absolute rtl:left-3 ltr:right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full transition-all"
+                style={{
+                  color: 'var(--text-muted)',
+                  background: 'rgba(255,255,255,0.06)',
+                }}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {/* Right Action Icons */}
-      <div className="flex items-center gap-2">
-        {/* Theme Toggle Button */}
+      {/* ── Right Actions ── */}
+      <div className="flex items-center gap-1.5 flex-shrink-0">
+        {/* Theme toggle */}
         <button
           onClick={handleToggleTheme}
           title={t('header.toggleTheme')}
-          className="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all"
+          className="p-2 rounded-xl transition-all"
+          style={{ color: 'var(--text-secondary)' }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.background = 'rgba(245,158,11,0.08)';
+            (e.currentTarget as HTMLButtonElement).style.color = '#f59e0b';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+            (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
+          }}
         >
           {theme === 'dark' ? (
-            <Sun className="w-4 h-4 text-amber-400" />
+            <Sun className="w-4 h-4" style={{ color: '#fbbf24' }} />
           ) : (
-            <Moon className="w-4 h-4 text-indigo-600 dark:text-slate-200" />
+            <Moon className="w-4 h-4" />
           )}
         </button>
 
-        {/* Fullscreen Toggle Button */}
+        {/* Fullscreen toggle */}
         <button
           onClick={handleToggleFullscreen}
           title={isFullscreen ? t('header.exitFullscreen') : t('header.toggleFullscreen')}
-          className="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all"
+          className="p-2 rounded-xl transition-all"
+          style={{ color: 'var(--text-secondary)' }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.background = 'rgba(245,158,11,0.08)';
+            (e.currentTarget as HTMLButtonElement).style.color = '#f59e0b';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+            (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
+          }}
         >
-          {isFullscreen ? (
-            <Minimize2 className="w-4 h-4" />
-          ) : (
-            <Maximize2 className="w-4 h-4" />
-          )}
+          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
         </button>
       </div>
     </header>
   );
 };
-
