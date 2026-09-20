@@ -1,6 +1,6 @@
 {
   "name": "qurany",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Desktop Application for listening to the Holy Quran via MP3Quran API v3",
   "main": "dist-electron/main/main.js",
