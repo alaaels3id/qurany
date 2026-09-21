@@ -119,7 +119,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div dir={dir} className="flex h-screen w-screen bg-slate-50 dark:bg-dark-bg text-slate-800 dark:text-slate-100 overflow-hidden font-sans">
+    <div dir={dir} className="app-canvas flex h-screen w-screen text-slate-800 dark:text-slate-100 overflow-hidden font-sans">
       {/* 1. Permanent Sidebar */}
       <Sidebar
         currentPage={currentPage}
@@ -139,7 +139,7 @@ export const App: React.FC = () => {
         />
 
         {/* Scrollable Page Body */}
-        <main className="flex-1 overflow-y-auto p-8 relative">
+        <main className="flex-1 overflow-y-auto px-8 py-7 relative">
           {isLoading ? (
             <div className="space-y-6">
               <Skeleton className="h-48 w-full rounded-3xl" />

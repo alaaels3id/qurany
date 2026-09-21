@@ -4,29 +4,29 @@
 
 @layer base {
   :root {
-    --bg-primary: #0a0f18;
-    --bg-secondary: #111827;
-    --bg-tertiary: #172236;
-    --bg-sidebar: #070b12;
-    --bg-player: #0d131f;
-    --border-color: rgba(255, 255, 255, 0.08);
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --accent-brand: #10b981;
-    --accent-gold: #f59e0b;
+    --bg-primary: #111822;
+    --bg-secondary: #192330;
+    --bg-tertiary: #222e3c;
+    --bg-sidebar: #0d131c;
+    --bg-player: #16202c;
+    --border-color: rgba(224, 232, 238, 0.11);
+    --text-primary: #f1f5f6;
+    --text-secondary: #aebbc6;
+    --accent-brand: #49a68b;
+    --accent-gold: #d2b46e;
   }
 
   html.light {
-    --bg-primary: #f8fafc;
+    --bg-primary: #f4f6f8;
     --bg-secondary: #ffffff;
-    --bg-tertiary: #f1f5f9;
-    --bg-sidebar: #ffffff;
-    --bg-player: #ffffff;
-    --border-color: rgba(0, 0, 0, 0.08);
-    --text-primary: #0f172a;
-    --text-secondary: #64748b;
-    --accent-brand: #059669;
-    --accent-gold: #d97706;
+    --bg-tertiary: #e9edf1;
+    --bg-sidebar: #eef1f3;
+    --bg-player: rgba(255, 255, 255, 0.92);
+    --border-color: rgba(28, 42, 53, 0.10);
+    --text-primary: #182633;
+    --text-secondary: #62717d;
+    --accent-brand: #287e68;
+    --accent-gold: #a7813a;
   }
 
   body {
@@ -35,6 +35,11 @@
     font-family: 'Tajawal', 'Cairo', system-ui, sans-serif;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent-brand);
+    outline-offset: 3px;
   }
 
   html[lang="en"] body,
@@ -67,35 +72,65 @@
   background: rgba(16, 185, 129, 0.5);
 }
 
-/* Glassmorphism Classes */
+/* Native macOS-like translucent grouping, used for content lists and popovers. */
 .glass-panel {
-  background: rgba(17, 24, 39, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(31, 43, 56, 0.78);
+  backdrop-filter: blur(18px) saturate(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  border: 1px solid var(--border-color);
+  box-shadow: inset 0 1px rgba(255,255,255,0.035);
 }
 
 .light .glass-panel {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 9px 30px rgba(29, 43, 55, 0.045), inset 0 1px rgba(255,255,255,0.75);
 }
 
 .glass-player {
-  background: rgba(13, 19, 31, 0.92);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(17, 24, 34, 0.88);
+  backdrop-filter: blur(24px) saturate(1.1);
+  -webkit-backdrop-filter: blur(24px) saturate(1.1);
+  border-top: 1px solid var(--border-color);
 }
 
 .light .glass-player {
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--bg-player);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 -4px 20px -2px rgba(0, 0, 0, 0.04);
+}
+
+.app-canvas {
+  background:
+    radial-gradient(900px 620px at 88% -12%, rgba(73, 166, 139, 0.12), transparent 64%),
+    radial-gradient(600px 480px at 28% 108%, rgba(210, 180, 110, 0.06), transparent 70%),
+    var(--bg-primary);
+}
+
+.library-hero {
+  background: linear-gradient(120deg, #1b5b4d 0%, #1d4650 56%, #223149 100%);
+  border: 1px solid rgba(210, 180, 110, 0.42);
+  box-shadow: 0 20px 45px rgba(7, 16, 26, 0.22), inset 0 1px rgba(255,255,255,0.12);
+}
+
+.library-hero::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(210, 180, 110, 0.18);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.mac-traffic { -webkit-app-region: drag; }
+.mac-control { -webkit-app-region: no-drag; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
 .light ::-webkit-scrollbar-thumb {
