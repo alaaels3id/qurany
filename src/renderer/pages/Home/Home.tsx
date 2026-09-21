@@ -72,10 +72,10 @@ export const Home: React.FC<HomeProps> = ({
   const chevronClass = `w-4 h-4 transition-transform ${isRTL ? '' : 'rotate-180'}`;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-9 animate-in fade-in duration-300 max-w-[1320px]">
       {/* Hero: Continue Listening / Featured Card */}
       {lastPlayed ? (
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-50 via-white to-slate-50 dark:from-brand-950 dark:via-dark-card dark:to-dark-card border border-brand-500/25 p-8 shadow-md dark:shadow-2xl">
+        <div className="library-hero relative overflow-hidden rounded-[22px] p-8">
           <div className="absolute top-0 left-0 -mt-8 -ml-8 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex items-center justify-between">
@@ -86,10 +86,10 @@ export const Home: React.FC<HomeProps> = ({
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 font-cairo">
+                <h2 className="text-2xl font-bold text-white font-cairo">
                   {t('home.surahTitle', { name: lastPlayed.surahName })}
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                <p className="text-sm text-slate-200/80 mt-1">
                   {t('home.reciterWithMoshaf', {
                     reciter: lastPlayed.reciterName,
                     moshaf: lastPlayed.moshafName,
@@ -99,7 +99,7 @@ export const Home: React.FC<HomeProps> = ({
 
               {lastPlayed.durationSeconds > 0 && (
                 <div className="w-64 space-y-1">
-                  <div className="h-1.5 w-full bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-brand-500 dark:bg-brand-400 rounded-full"
                       style={{
@@ -110,7 +110,7 @@ export const Home: React.FC<HomeProps> = ({
                       }}
                     />
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 text-start">
+                  <div className="text-[10px] text-slate-200/70 text-start">
                     {t('home.remainingMinutes', {
                       minutes: Math.max(
                         0,
@@ -124,32 +124,32 @@ export const Home: React.FC<HomeProps> = ({
 
             <button
               onClick={handleResumeLastPlayed}
-              className="w-16 h-16 rounded-full bg-gradient-to-tr from-brand-600 to-emerald-400 text-white flex items-center justify-center shadow-xl shadow-brand-500/30 hover:scale-105 active:scale-95 transition-all"
+              className="w-16 h-16 rounded-full bg-[#f3ead5] text-[#16463f] flex items-center justify-center shadow-xl shadow-black/20 hover:scale-105 active:scale-95 transition-all"
               title={isResumingCurrent && isPlaying ? t('home.pausePlayback') : t('home.resumePlayback')}
             >
               {isResumingCurrent && isPlaying ? (
-                <Pause className="w-7 h-7 fill-white" />
+                <Pause className="w-7 h-7 fill-current" />
               ) : (
-                <Play className="w-7 h-7 fill-white rtl:mr-1 ltr:ml-1" />
+                <Play className="w-7 h-7 fill-current rtl:mr-1 ltr:ml-1" />
               )}
             </button>
           </div>
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-50 via-white to-slate-50 dark:from-emerald-950/60 dark:via-dark-card dark:to-dark-card border border-brand-500/20 p-8 shadow-md dark:shadow-xl">
+        <div className="library-hero relative overflow-hidden rounded-[22px] p-8">
           <div className="relative z-10 flex items-center justify-between">
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-brand-700 dark:text-brand-400">{t('home.bismillah')}</span>
-              <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 font-cairo">
+              <span className="text-xs font-semibold text-[#f3ead5]">{t('home.bismillah')}</span>
+              <h2 className="text-2xl font-bold text-white font-cairo">
                 {t('home.heroAyah')}
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-sm text-slate-200/80">
                 {t('home.heroDesc')}
               </p>
             </div>
             <button
               onClick={() => onNavigate('surahs')}
-              className="px-5 py-3 rounded-2xl bg-brand-500 text-white font-semibold text-sm flex items-center gap-2 hover:bg-brand-600 shadow-lg shadow-brand-500/20 transition-all"
+              className="px-5 py-3 rounded-xl bg-[#f3ead5] text-[#16463f] font-semibold text-sm flex items-center gap-2 hover:bg-white shadow-lg shadow-black/20 transition-all"
             >
               <BookOpen className="w-4 h-4" />
               <span>{t('home.browseSurahs')}</span>
