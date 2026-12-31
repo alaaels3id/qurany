@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createSystemTray } from './tray';
 import { registerGlobalShortcuts, unregisterGlobalShortcuts } from './shortcuts';
-import { registerIpcHandlers } from './ipc';
+import { registerIpcHandlers, shouldMinimizeToTrayOnClose } from './ipc';
 import { initAutoUpdater } from './updater';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -65,11 +65,15 @@ function createWindow() {
   registerIpcHandlers(mainWindow);
   initAutoUpdater(mainWindow);
 
-  // Minimize to tray on close if not quitting explicitly
+  // Closing hides to the tray or quits, depending on the user's setting
   mainWindow.on('close', (event) => {
-    if (!(app as any).isQuitting) {
+    if ((app as any).isQuitting) return;
+
+    if (shouldMinimizeToTrayOnClose()) {
       event.preventDefault();
       mainWindow?.hide();
+    } else {
+      app.quit();
     }
   });
 

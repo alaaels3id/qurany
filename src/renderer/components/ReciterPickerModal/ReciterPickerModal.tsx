@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { X, Search, Mic2, Play } from 'lucide-react';
 import type { Surah, Reciter } from '@/shared/types';
-import { AudioUrlBuilder } from '@/renderer/services/mp3quran/urlBuilder';
+import { buildSurahPlayback, findMoshafForSurah } from '@/renderer/services/mp3quran/queueBuilder';
 import { usePlayerStore } from '@/renderer/store/usePlayerStore';
 import { useTranslation } from '@/renderer/i18n';
 
@@ -16,7 +16,7 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({
   reciters,
   onClose,
 }) => {
-  const { t, isRTL } = useTranslation();
+  const { t, isRTL, language } = useTranslation();
   const { playTrack } = usePlayerStore();
   const [search, setSearch] = useState('');
 
@@ -26,14 +26,7 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({
 
   // Filter reciters who actually have this surah
   const availableReciters = useMemo(() => {
-    return reciters.filter((r) => {
-      if (!r.moshaf || r.moshaf.length === 0) return false;
-      return r.moshaf.some((m) => {
-        if (!m.surah_list) return false;
-        const list = m.surah_list.split(',').map((id) => parseInt(id.trim(), 10));
-        return list.includes(surah.id);
-      });
-    });
+    return reciters.filter((r) => findMoshafForSurah(r, surah.id));
   }, [reciters, surah.id]);
 
   const filteredReciters = useMemo(() => {
@@ -43,28 +36,10 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({
   }, [availableReciters, search]);
 
   const handleSelectReciter = (reciter: Reciter) => {
-    // Find the moshaf that contains this surah
-    const moshaf = reciter.moshaf.find((m) => {
-      const list = m.surah_list.split(',').map((id) => parseInt(id.trim(), 10));
-      return list.includes(surah.id);
-    }) || reciter.moshaf[0];
+    const playback = buildSurahPlayback(reciter, surah.id, language);
+    if (!playback) return;
 
-    if (!moshaf) return;
-
-    const audioUrl = AudioUrlBuilder.buildSurahUrl(moshaf.server, surah.id);
-    const track = {
-      type: 'surah' as const,
-      surahId: surah.id,
-      surahName: displayName,
-      reciterId: reciter.id,
-      reciterName: reciter.name,
-      moshafId: moshaf.id,
-      moshafName: moshaf.name,
-      server: moshaf.server,
-      audioUrl,
-    };
-
-    playTrack(track);
+    playTrack(playback.track, playback.queue);
     onClose();
   };
 

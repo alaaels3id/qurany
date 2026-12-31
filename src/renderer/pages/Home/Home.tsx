@@ -4,6 +4,7 @@ import type { Surah, Reciter, Radio, RecentRead } from '@/shared/types';
 import { useHistoryStore } from '@/renderer/store/useHistoryStore';
 import { usePlayerStore } from '@/renderer/store/usePlayerStore';
 import { AudioUrlBuilder } from '@/renderer/services/mp3quran/urlBuilder';
+import { buildMoshafQueue } from '@/renderer/services/mp3quran/queueBuilder';
 import { SurahCard } from '@/renderer/components/SurahCard/SurahCard';
 import { ReciterCard } from '@/renderer/components/ReciterCard/ReciterCard';
 import { RadioCard } from '@/renderer/components/RadioCard/RadioCard';
@@ -28,7 +29,7 @@ export const Home: React.FC<HomeProps> = ({
   onSelectReciter,
   onPlaySurahDirect,
 }) => {
-  const { t, isRTL } = useTranslation();
+  const { t, isRTL, language } = useTranslation();
   const [layout, setLayout] = useState<'grid' | 'list'>('list');
   const { lastPlayed } = useHistoryStore();
   const { currentTrack, isPlaying, playTrack, togglePlay } = usePlayerStore();
@@ -46,6 +47,11 @@ export const Home: React.FC<HomeProps> = ({
       return;
     }
 
+    // Rebuild the queue so listening continues past the resumed surah
+    const reciter = reciters.find((r) => r.id === lastPlayed.reciterId);
+    const moshaf = reciter?.moshaf?.find((m) => m.id === lastPlayed.moshafId);
+    const queue = reciter && moshaf ? buildMoshafQueue(reciter, moshaf, language) : undefined;
+
     const audioUrl = AudioUrlBuilder.buildSurahUrl(lastPlayed.server, lastPlayed.surahId);
     playTrack(
       {
@@ -59,7 +65,7 @@ export const Home: React.FC<HomeProps> = ({
         server: lastPlayed.server,
         audioUrl,
       },
-      undefined,
+      queue,
       lastPlayed.positionSeconds || 0
     );
   };

@@ -4,6 +4,8 @@ import type { ElectronAPI } from '../shared/types';
 const electronAPI: ElectronAPI = {
   app: {
     minimizeToTray: () => ipcRenderer.invoke('app:minimizeToTray'),
+    setMinimizeToTrayOnClose: (enabled: boolean) =>
+      ipcRenderer.invoke('app:setMinimizeToTrayOnClose', enabled),
     quit: () => ipcRenderer.invoke('app:quit'),
     minimizeWindow: () => ipcRenderer.invoke('app:minimizeWindow'),
     maximizeWindow: () => ipcRenderer.invoke('app:maximizeWindow'),

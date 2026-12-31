@@ -9,8 +9,8 @@ describe('Feature: Settings & Internationalization (i18n)', () => {
     useSettingsStore.setState({
       language: 'ar',
       theme: 'dark',
-      defaultReciterId: 54,
-      defaultMoshafId: 1,
+      defaultReciterId: 123,
+      defaultMoshafId: 123,
       autoNext: true,
       notificationsEnabled: true,
       minimizeToTrayOnClose: true,

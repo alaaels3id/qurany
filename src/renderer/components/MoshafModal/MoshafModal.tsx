@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { X, Play, Pause, Search, Heart, List, LayoutGrid } from 'lucide-react';
 import type { Reciter, Moshaf } from '@/shared/types';
 import { QURAN_SURAHS } from '@/shared/constants/quran';
-import { AudioUrlBuilder } from '@/renderer/services/mp3quran/urlBuilder';
+import { buildMoshafQueue, getMoshafSurahIds } from '@/renderer/services/mp3quran/queueBuilder';
 import { usePlayerStore } from '@/renderer/store/usePlayerStore';
 import { useFavoritesStore } from '@/renderer/store/useFavoritesStore';
 import { useTranslation } from '@/renderer/i18n';
@@ -13,7 +13,7 @@ interface MoshafModalProps {
 }
 
 export const MoshafModal: React.FC<MoshafModalProps> = ({ reciter, onClose }) => {
-  const { t, isRTL } = useTranslation();
+  const { t, isRTL, language } = useTranslation();
   const { currentTrack, isPlaying, playTrack, togglePlay } = usePlayerStore();
   const { isFavoriteReciter, toggleFavoriteReciter } = useFavoritesStore();
 
@@ -28,11 +28,7 @@ export const MoshafModal: React.FC<MoshafModalProps> = ({ reciter, onClose }) =>
 
   // Parse available surahs from moshaf.surah_list ("1,2,3...114")
   const availableSurahIds = useMemo(() => {
-    if (!currentMoshaf?.surah_list) return [];
-    return currentMoshaf.surah_list
-      .split(',')
-      .map((s) => parseInt(s.trim(), 10))
-      .filter((n) => !isNaN(n));
+    return currentMoshaf ? getMoshafSurahIds(currentMoshaf) : [];
   }, [currentMoshaf]);
 
   const surahsForMoshaf = useMemo(() => {
@@ -53,31 +49,9 @@ export const MoshafModal: React.FC<MoshafModalProps> = ({ reciter, onClose }) =>
   const handlePlaySurah = (surah: typeof QURAN_SURAHS[0]) => {
     if (!currentMoshaf) return;
 
-    // Build entire queue for this moshaf
-    const queue = surahsForMoshaf.map((s) => ({
-      surahId: s.id,
-      surahName: s.name,
-      reciterId: reciter.id,
-      reciterName: reciter.name,
-      moshafId: currentMoshaf.id,
-      moshafName: currentMoshaf.name,
-      server: currentMoshaf.server,
-      audioUrl: AudioUrlBuilder.buildSurahUrl(currentMoshaf.server, s.id),
-    }));
-
-    const track = {
-      type: 'surah' as const,
-      surahId: surah.id,
-      surahName: sName(surah),
-      reciterId: reciter.id,
-      reciterName: reciter.name,
-      moshafId: currentMoshaf.id,
-      moshafName: currentMoshaf.name,
-      server: currentMoshaf.server,
-      audioUrl: AudioUrlBuilder.buildSurahUrl(currentMoshaf.server, surah.id),
-    };
-
-    playTrack(track, queue);
+    const queue = buildMoshafQueue(reciter, currentMoshaf, language);
+    const item = queue.find((q) => q.surahId === surah.id);
+    if (item) playTrack({ type: 'surah', ...item }, queue);
   };
 
   const handlePlayAll = () => {

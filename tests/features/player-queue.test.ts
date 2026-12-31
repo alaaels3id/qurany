@@ -154,6 +154,17 @@ describe('Feature: Audio Player & Queue Management', () => {
       expect(usePlayerStore.getState().queueIndex).toBe(0);
       expect(usePlayerStore.getState().currentTrack?.surahId).toBe(1);
     });
+
+    it('drops the previous queue when a track is played on its own', () => {
+      const { playTrack, nextTrack } = usePlayerStore.getState();
+      playTrack({ type: 'surah', ...mockQueue[0] }, mockQueue);
+
+      playTrack({ type: 'surah', ...mockQueue[2], reciterId: 7 });
+      nextTrack();
+
+      expect(usePlayerStore.getState().queue).toEqual([]);
+      expect(usePlayerStore.getState().currentTrack?.reciterId).toBe(7);
+    });
   });
 
   describe('Audio Controls (Volume, Speed, Repeat)', () => {
