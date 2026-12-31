@@ -2,7 +2,7 @@
 
 All notable changes to Quran Desktop are documented in this file.
 
-## Unreleased
+## 1.1.2 — 2026-12-31
 
 ### Fixed
 
