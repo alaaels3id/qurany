@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import type { Surah, Reciter, Riwayah, Radio, RecentRead } from '@/shared/types';
 import { Mp3QuranApi } from './services/mp3quran/api';
-import { AudioUrlBuilder } from './services/mp3quran/urlBuilder';
+import { buildDefaultSurahPlayback } from './services/mp3quran/queueBuilder';
 import { usePlayerStore } from './store/usePlayerStore';
+import { useSettingsStore } from './store/useSettingsStore';
 import { Sidebar, PageId } from './components/Sidebar/Sidebar';
 import { Header } from './components/Header/Header';
 import { AudioPlayer } from './components/AudioPlayer/AudioPlayer';
@@ -38,11 +39,17 @@ export const App: React.FC = () => {
   const [selectedSurahForReciter, setSelectedSurahForReciter] = useState<Surah | null>(null);
 
   const { initAudioListeners, playTrack } = usePlayerStore();
+  const { defaultReciterId, defaultMoshafId, minimizeToTrayOnClose } = useSettingsStore();
 
   // Initialize Audio & Listeners on mount
   useEffect(() => {
     initAudioListeners();
   }, [initAudioListeners]);
+
+  // The main process owns the window, so it needs to know the close behaviour
+  useEffect(() => {
+    window.electronAPI?.app.setMinimizeToTrayOnClose(minimizeToTrayOnClose).catch(console.error);
+  }, [minimizeToTrayOnClose]);
 
   // Load API Catalog Data based on current language
   useEffect(() => {
@@ -82,40 +89,16 @@ export const App: React.FC = () => {
     };
   }, [language]);
 
-  // Quick play surah using default or first available reciter
+  // Quick play surah using the default reciter, or the first one who recorded it
   const handlePlaySurahDirect = (surah: Surah) => {
-    // Pick first available reciter (or Mishary Alafasy if present)
-    const reciter =
-      reciters.find((r) => r.id === 54) ||
-      reciters.find((r) =>
-        r.moshaf?.some((m) => {
-          const list = m.surah_list?.split(',').map((id) => parseInt(id.trim(), 10));
-          return list?.includes(surah.id);
-        })
-      ) ||
-      reciters[0];
-
-    if (!reciter || !reciter.moshaf || reciter.moshaf.length === 0) return;
-
-    const moshaf =
-      reciter.moshaf.find((m) => {
-        const list = m.surah_list?.split(',').map((id) => parseInt(id.trim(), 10));
-        return list?.includes(surah.id);
-      }) || reciter.moshaf[0];
-
-    const audioUrl = AudioUrlBuilder.buildSurahUrl(moshaf.server, surah.id);
-
-    playTrack({
-      type: 'surah',
-      surahId: surah.id,
-      surahName: surah.name,
-      reciterId: reciter.id,
-      reciterName: reciter.name,
-      moshafId: moshaf.id,
-      moshafName: moshaf.name,
-      server: moshaf.server,
-      audioUrl,
-    });
+    const playback = buildDefaultSurahPlayback(
+      reciters,
+      surah.id,
+      language,
+      defaultReciterId,
+      defaultMoshafId
+    );
+    if (playback) playTrack(playback.track, playback.queue);
   };
 
   return (

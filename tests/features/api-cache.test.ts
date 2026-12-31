@@ -57,5 +57,29 @@ describe('Feature: API Caching & Audio URL Building', () => {
       expect(suwar[0].name).toBe('الفاتحة');
       expect(warnSpy).toHaveBeenCalled();
     });
+
+    it('serves expired reciters when the network fails', async () => {
+      const reciters = [{ id: 123, name: 'Alafasy', letter: 'A', moshaf: [] }];
+      localStorage.setItem('qurany_cache_reciters_language=ar', JSON.stringify({ data: reciters, timestamp: 0 }));
+      vi.spyOn(global, 'fetch').mockRejectedValueOnce(new Error('Network error'));
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      expect(await Mp3QuranApi.getReciters({ language: 'ar' })).toEqual(reciters);
+    });
+
+    it('refreshes expired reciters when the network is available', async () => {
+      const fresh = [{ id: 1, name: 'Fresh', letter: 'F', moshaf: [] }];
+      localStorage.setItem('qurany_cache_reciters_language=ar', JSON.stringify({ data: [{ id: 2 }], timestamp: 0 }));
+      vi.spyOn(global, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ reciters: fresh })));
+
+      expect(await Mp3QuranApi.getReciters({ language: 'ar' })).toEqual(fresh);
+    });
+
+    it('resolves to an empty list when reciters are unavailable and uncached', async () => {
+      vi.spyOn(global, 'fetch').mockRejectedValueOnce(new Error('Network error'));
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      expect(await Mp3QuranApi.getReciters({ language: 'ar' })).toEqual([]);
+    });
   });
 });

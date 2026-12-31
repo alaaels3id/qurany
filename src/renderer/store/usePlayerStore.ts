@@ -93,9 +93,9 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
   duration: 0,
   volume: 1,
   isMuted: false,
-  playbackRate: 1,
+  playbackRate: useSettingsStore.getState().playbackRate,
   repeatMode: 'off',
-  autoNext: true,
+  autoNext: useSettingsStore.getState().autoNext,
 
   initAudioListeners: () => {
     const audio = getAudio();
@@ -239,6 +239,9 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
         (q) => q.surahId === track.surahId && q.reciterId === track.reciterId && q.moshafId === track.moshafId
       );
       set({ queue, queueIndex: index !== -1 ? index : 0 });
+    } else {
+      // Drop any previous queue so next/auto-next can't jump to unrelated tracks
+      set({ queue: [], queueIndex: -1 });
     }
 
     audio
@@ -461,12 +464,17 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
   },
 
   toggleAutoNext: () => {
-    const next = !get().autoNext;
-    set({ autoNext: next });
-    useSettingsStore.getState().setAutoNext(next);
+    useSettingsStore.getState().setAutoNext(!get().autoNext);
   },
 
   setQueue: (queue: QueueItem[], startIndex = 0) => {
     set({ queue, queueIndex: startIndex });
   },
 }));
+
+// Settings own the auto-next preference; mirror changes made from any screen
+useSettingsStore.subscribe(({ autoNext }) => {
+  if (usePlayerStore.getState().autoNext !== autoNext) {
+    usePlayerStore.setState({ autoNext });
+  }
+});

@@ -179,6 +179,7 @@ export interface UpdateStatusPayload {
 export interface ElectronAPI {
   app: {
     minimizeToTray: () => Promise<void>;
+    setMinimizeToTrayOnClose: (enabled: boolean) => Promise<void>;
     quit: () => Promise<void>;
     minimizeWindow: () => Promise<void>;
     maximizeWindow: () => Promise<void>;

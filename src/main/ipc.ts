@@ -9,10 +9,20 @@ import {
 } from './updater';
 import type { TrayPlayerState } from '../shared/types';
 
+let minimizeToTrayOnClose = true;
+
+export function shouldMinimizeToTrayOnClose(): boolean {
+  return minimizeToTrayOnClose;
+}
+
 export function registerIpcHandlers(mainWindow: BrowserWindow) {
   // App Window Controls
   ipcMain.handle('app:minimizeToTray', () => {
     mainWindow.hide();
+  });
+
+  ipcMain.handle('app:setMinimizeToTrayOnClose', (_event, enabled: boolean) => {
+    minimizeToTrayOnClose = enabled;
   });
 
   ipcMain.handle('app:quit', () => {

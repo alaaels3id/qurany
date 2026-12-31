@@ -16,18 +16,26 @@ const STORAGE_KEY = 'qurany_settings_v1';
 const DEFAULT_SETTINGS: AppSettings = {
   language: 'ar',
   theme: 'dark',
-  defaultReciterId: 54, // Mishary Rashid Alafasy
-  defaultMoshafId: 1,
+  defaultReciterId: 123, // Mishary Rashid Alafasy
+  defaultMoshafId: 123, // Hafs 'an Asim, all 114 surahs
   autoNext: true,
   notificationsEnabled: true,
   minimizeToTrayOnClose: true,
   playbackRate: 1,
 };
 
+// Up to 1.1.1 the default pointed at the wrong reciter (54/1) and was saved along
+// with every other setting, so stored copies need correcting too.
+function fixLegacyDefaultReciter(settings: AppSettings): AppSettings {
+  if (settings.defaultReciterId !== 54 || settings.defaultMoshafId !== 1) return settings;
+  const { defaultReciterId, defaultMoshafId } = DEFAULT_SETTINGS;
+  return { ...settings, defaultReciterId, defaultMoshafId };
+}
+
 function loadSettings(): AppSettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    if (raw) return fixLegacyDefaultReciter({ ...DEFAULT_SETTINGS, ...JSON.parse(raw) });
   } catch (e) {
     console.error('Failed to load settings', e);
   }
